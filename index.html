@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <title>Apps by biplav00</title>
 <style>
 :root {
@@ -23,12 +24,15 @@ h3 { font-size: 1.0625rem; }
 ul { list-style: none; padding: 0; }
 li { display: grid; grid-template-columns: 4rem 1fr auto; gap: 1.25rem; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
 img { display: block; object-fit: contain; }
+li[hidden], section:not(:has(li:not([hidden]))) { display: none; }
 .version { display: block; }
 .meta { color: var(--muted); font-size: .875rem; margin-top: .25rem; }
 li a { background: var(--btn); color: var(--btn-text); text-decoration: none; font-weight: 600; text-align: center; line-height: 1.3; padding: .5rem 1.125rem; border-radius: .625rem; }
 li a span { display: block; font-size: .8125rem; font-weight: 400; }
 li a:hover { opacity: .85; }
 :focus-visible { outline: 3px solid #3b82f6; outline-offset: 3px; }
+#fallback, noscript p { margin-top: 2rem; }
+#fallback a, noscript a { color: inherit; }
 details { margin-top: 1rem; color: var(--muted); }
 summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
 @media (max-width: 34rem) {
@@ -47,7 +51,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
 <section aria-labelledby="android">
 <h2 id="android">Android</h2>
 <ul>
-<li>
+<li hidden>
   <img src="icons/tunes.svg" alt="" width="64" height="64">
   <div>
     <h3>Tunes</h3>
@@ -56,7 +60,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
   </div>
   <a href="https://github.com/biplav00/releases/releases/tag/tunes" aria-label="Download Tunes">Download<span></span></a>
 </li>
-<li>
+<li hidden>
   <img src="icons/rovanta.svg" alt="" width="64" height="64">
   <div>
     <h3>Rovanta</h3>
@@ -71,7 +75,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
 <section aria-labelledby="mac">
 <h2 id="mac">Mac</h2>
 <ul>
-<li>
+<li hidden>
   <img src="icons/nib.png" alt="" width="64" height="64">
   <div>
     <h3>nib</h3>
@@ -80,7 +84,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
   </div>
   <a href="https://github.com/biplav00/releases/releases/tag/nib" aria-label="Download nib">Download<span></span></a>
 </li>
-<li>
+<li hidden>
   <img src="icons/stashboard.png" alt="" width="64" height="64">
   <div>
     <h3>Stashboard</h3>
@@ -89,7 +93,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
   </div>
   <a href="https://github.com/biplav00/releases/releases/tag/stashboard" aria-label="Download Stashboard">Download<span></span></a>
 </li>
-<li>
+<li hidden>
   <img src="icons/nook.png" alt="" width="64" height="64">
   <div>
     <h3>Nook</h3>
@@ -98,7 +102,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
   </div>
   <a href="https://github.com/biplav00/releases/releases/tag/nook" aria-label="Download Nook">Download<span></span></a>
 </li>
-<li>
+<li hidden>
   <img src="icons/snapforge.png" alt="" width="64" height="64">
   <div>
     <h3>Snapforge</h3>
@@ -107,7 +111,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
   </div>
   <a href="https://github.com/biplav00/releases/releases/tag/snapforge" aria-label="Download Snapforge">Download<span></span></a>
 </li>
-<li>
+<li hidden>
   <img src="icons/port-monitor.png" alt="" width="64" height="64">
   <div>
     <h3>Port Monitor</h3>
@@ -116,7 +120,7 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
   </div>
   <a href="https://github.com/biplav00/releases/releases/tag/port-monitor" aria-label="Download Port Monitor">Download<span></span></a>
 </li>
-<li>
+<li hidden>
   <img src="icons/ratebar.png" alt="" width="64" height="64">
   <div>
     <h3>Ratebar</h3>
@@ -128,8 +132,11 @@ summary { cursor: pointer; color: var(--text); padding: .25rem 0; }
 </ul>
 <details><summary>Installing on a Mac</summary><p>Open the DMG and drag the app to Applications. If macOS blocks it the first time, go to System Settings, then Privacy &amp; Security, and choose Open Anyway.</p></details>
 </section>
+<p id="fallback" hidden>The app list couldn't load. <a href="https://github.com/biplav00/releases/releases">See all downloads on GitHub</a>.</p>
+<noscript><p><a href="https://github.com/biplav00/releases/releases">See all downloads on GitHub</a></p></noscript>
 </main>
 <script>
+// Apps stay hidden until their release has a build.
 // Each app's release is titled "<Name> <version>" and holds one file, replaced on every release.
 fetch("https://api.github.com/repos/biplav00/releases/releases?per_page=100")
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
@@ -141,12 +148,16 @@ fetch("https://api.github.com/repos/biplav00/releases/releases?per_page=100")
       link.href = file.browser_download_url;
       const size = file.size < 1e6 ? `${Math.round(file.size / 1e3)} KB` : `${+(file.size / 1e6).toPrecision(2)} MB`;
       const date = new Date(file.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      link.closest("li").hidden = false;
       link.closest("li").querySelector(".version").textContent = `Version ${name.split(" ").pop()}, ${date}`;
       link.querySelector("span").textContent = size;
       link.ariaLabel += `, ${size}`;
     }
   })
-  .catch(e => console.warn("Version details unavailable:", e)); // the links then open each app's release page
+  .catch(e => {
+    console.warn("Releases unavailable:", e);
+    document.getElementById("fallback").hidden = false;
+  });
 </script>
 </body>
 </html>
